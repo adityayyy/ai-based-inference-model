@@ -6,11 +6,15 @@ __pycache__/
 web/node_modules/
 web/.next/
 web/out/
+*.tsbuildinfo
 web/.env*.local
 npm-debug.log*
 
 # Environment
 .env
+
+# Local project context notes (not for version control)
+CONTEXT.md
 
 # OS / editors
 .DS_Store

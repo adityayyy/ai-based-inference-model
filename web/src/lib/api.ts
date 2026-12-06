@@ -1,10 +1,9 @@
-const BASE = typeof window === "undefined" ? "http://127.0.0.1:8765" : "";
-
-export async function api(path: string, body?: unknown) {
-  const res = await fetch(`${BASE}/api${path}`, {
-    method: body === undefined ? "GET" : "POST",
-    headers: body === undefined ? {} : { "Content-Type": "application/json" },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+export async function api(path: string, state?: KBState | null, body?: unknown) {
+  const isGet = state == null && body === undefined;
+  const res = await fetch(`/api${path}`, {
+    method: isGet ? "GET" : "POST",
+    headers: isGet ? {} : { "Content-Type": "application/json" },
+    ...(isGet ? {} : { body: JSON.stringify({ state: state ?? null, ...(body as object) }) }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));

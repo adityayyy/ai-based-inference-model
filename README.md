@@ -18,8 +18,10 @@ compound premise. Everything is written as text, e.g. `A -> B`.
 |------|---------------|
 | `engine.py` | The brain: `Rule`, `KnowledgeBase`, `InferenceEngine`, `negate()`, `parse_rule()` |
 | `main.py` | Interactive terminal menu (options 1–8) |
+| `run.py` | One command to start everything: API + frontend, Ctrl+C stops both |
+| `start.bat` | Windows double-click wrapper around `run.py` |
 | `webui.py` | Local JSON API server (binds to `127.0.0.1` only) |
-| `web/` | Next.js frontend: home, workbench and guide (calls the API) |
+| `web/` | Next.js frontend: home, workbench and guide, with its own stateless API (`web/src/lib/engine.ts` is a port of `engine.py`) |
 | `ui/` | Legacy static pages, no longer served — kept for reference only |
 | `demo.py` | Runs all 8 demo cases automatically — the best thing to show your professor |
 | `test_engine.py` | 16 automated unit tests |
@@ -30,13 +32,16 @@ Node.js 18+ for the Next.js frontend.
 
 ## How to start
 
-### One command (recommended)
+One command runs everything (first time only: `cd web && npm install`):
 
-Double-click **`start.bat`** (Windows) — it starts both the Python API
-server and the Next.js frontend in one go:
+```bash
+python run.py
+```
 
-- Python API: `http://127.0.0.1:8765`
-- Next.js site: `http://localhost:3000`
+It starts the Python API at `http://127.0.0.1:8765` and the Next.js site at
+`http://localhost:3000`, opens the site, and stops both on Ctrl+C. On Windows
+you can also double-click **`start.bat`**. Options: `--port 9000`,
+`--no-browser`.
 
 ### Or start them separately
 
@@ -48,11 +53,10 @@ python webui.py          # Python API at http://127.0.0.1:8765
 Terminal 2 (from the `web/` folder):
 ```bash
 cd web
-npm install              # first time only
 npm run dev              # Next.js at http://localhost:3000
 ```
 
-Then:
+The engine on its own:
 ```bash
 python demo.py            # automatic showcase of every case (no typing)
 python main.py            # interactive terminal menu
@@ -78,10 +82,20 @@ and type `D`.
 
 ## Web interface
 
-The website is a Next.js app in `web/` that calls the same `engine.py` through
-the JSON API served by `webui.py` (Next.js rewrites `/api/*` to
-`http://127.0.0.1:8765`). The API binds to `127.0.0.1` only. `start.bat` runs
-both; to run them by hand, start `python webui.py` and `npm run dev` in `web/`.
+The website is a Next.js app in `web/`. It carries its own copy of the reasoning
+engine as TypeScript (`web/src/lib/engine.ts`, a faithful port of `engine.py`)
+exposed through stateless API routes (`web/src/app/api/[...path]/route.ts`): the
+browser sends the whole knowledge-base snapshot with each request, so nothing
+needs server memory. `webui.py` is the standalone Python API for the CLI and
+external callers; the site does not depend on it. `start.bat` / `python run.py`
+runs everything.
+
+### Deploying to Vercel
+
+Import the repository, set **Root Directory** to `web/`, and deploy - no
+environment variables or external services are needed. The production build
+(`npm run build`) emits the pages statically and the API as one dynamic
+function.
 
 - **Home (`/`)** explains both inference rules, shows the preloaded weather
   knowledge base, the rules that describe the engine's own behaviour, and the

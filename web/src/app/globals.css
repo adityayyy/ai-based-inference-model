@@ -11,9 +11,10 @@
     --ink: #17150f;
     --ink-soft: #3f3a2f;
     --muted: #6d675a;
-    --muted-2: #9a948a;
+    --muted-2: #6f695c;
     --hairline: rgba(23, 21, 15, 0.16);
     --accent: #e8491d;
+    --accent-strong: #b5390f;
     --accent-ink: #fff7f2;
     --on-accent: #17150f;
     --accent-soft: #fbe3d8;
@@ -46,9 +47,10 @@
     --ink: #f1eee4;
     --ink-soft: #cfcabc;
     --muted: #a19c8d;
-    --muted-2: #6f6b5e;
+    --muted-2: #918c7d;
     --hairline: rgba(241, 238, 228, 0.14);
     --accent: #ff5c2e;
+    --accent-strong: #ff5c2e;
     --accent-ink: #1a120c;
     --on-accent: #17150f;
     --accent-soft: rgba(255, 92, 46, 0.14);
@@ -329,103 +331,55 @@
   }
 }
 
-/* ---------- custom cursor: reticle (fine pointers only) ---------- */
+/* ---------- custom cursor (fine pointers only) ---------- */
 
-.cursor-line,
-.cursor-ring-wrap,
-.cursor-dot,
-.cursor-label {
+.cursor-ring,
+.cursor-dot {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 100;
   pointer-events: none;
   display: none;
+  opacity: 1;
+  transition: opacity 0.2s var(--ease-out), border-color 0.25s var(--ease-out);
 }
 
 @media (pointer: fine) {
-  .cursor-line {
+  .cursor-ring {
     display: block;
-  }
-  .cursor-ring-wrap {
-    display: grid;
   }
   .cursor-dot {
     display: block;
   }
-  .cursor-label {
-    display: flex;
-  }
-}
-
-/* crosshair rules spanning the viewport, broken around the pointer */
-.cursor-line {
-  background: var(--hairline);
-}
-.cursor-line--h {
-  height: 1px;
-}
-.cursor-line--v {
-  width: 1px;
-}
-
-.cursor-ring-wrap {
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  transition: opacity 0.25s var(--ease-out);
 }
 
 .cursor-ring {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
   border: 1px solid var(--muted-2);
-  transition: width 0.25s var(--ease-out), height 0.25s var(--ease-out),
-    border-color 0.25s var(--ease-out);
 }
 
-/* over links and buttons: expanded accent ring, core retracts */
-.cursor-ring-wrap.cursor-ring--active .cursor-ring {
-  width: 46px;
-  height: 46px;
+/* magnetised to a link/button: accent outline wrapping the element */
+.cursor-ring.is-active {
   border-color: var(--accent);
 }
 
 .cursor-dot {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--accent);
-  transition: opacity 0.2s var(--ease-out);
 }
 
-.cursor-dot.cursor-dot--active {
+.cursor-dot.is-hidden {
   opacity: 0;
 }
 
-/* mono readout: live coordinates, or the hovered element's kind */
-.cursor-label {
-  align-items: center;
-  gap: 6px;
-  padding: 1px 6px;
-  border: 1px solid var(--hairline);
-  background: var(--paper);
-  color: var(--muted-2);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.cursor-label span[hidden] {
-  display: none;
-}
-.cursor-label span + span {
-  color: var(--accent);
-}
-
-.cursor-ring-wrap.is-out {
+.cursor-ring.is-hidden,
+.cursor-ring.is-out,
+.cursor-dot.is-out {
   opacity: 0;
 }
 

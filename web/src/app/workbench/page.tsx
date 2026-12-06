@@ -25,7 +25,13 @@ export default function WorkbenchPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setState(await api("/state"));
+      let data = (await api("/state")) as KBState;
+      // Open with results already on screen: if the knowledge base has
+      // rules but nothing has been derived yet, run inference once.
+      if (data.rules.length > 0 && data.derived.length === 0) {
+        data = (await api("/run", data, {})) as KBState;
+      }
+      setState(data);
       setError(null);
     } catch (e: any) {
       setError(e.message);
@@ -38,16 +44,17 @@ export default function WorkbenchPage() {
     load();
   }, [load]);
 
-  const send = async (path: string, body?: unknown) => {
+  // `from` lets callers chain actions before React has re-rendered the state.
+  const send = async (path: string, body?: unknown, from?: KBState | null) => {
     setLoading(true);
     try {
-      const data = await api(path, body);
+      const data = await api(path, from ?? state, body);
       setState(data.state ?? data);
       setError(null);
-      return true;
+      return (data.state ?? data) as KBState;
     } catch (e: any) {
       setError(e.message);
-      return false;
+      return null;
     } finally {
       setLoading(false);
     }
@@ -58,7 +65,7 @@ export default function WorkbenchPage() {
     if (!proveInput.trim()) return;
     setLoading(true);
     try {
-      const data = (await api("/prove", { query: proveInput.trim() })) as ProveResult;
+      const data = (await api("/prove", state, { query: proveInput.trim() })) as ProveResult;
       setState(data.state);
       setProof({ ok: data.ok, lines: data.lines });
       setError(null);
@@ -221,7 +228,10 @@ export default function WorkbenchPage() {
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex.id}
-                  onClick={() => send("/demo", { which: ex.id })}
+                  onClick={async () => {
+                    const loaded = await send("/demo", { which: ex.id });
+                    if (loaded) await send("/run", {}, loaded);
+                  }}
                   className="text-left rounded-[10px] border border-transparent px-3 py-2 hover:bg-paper-2 hover:border-hairline transition-all group"
                 >
                   <span className="block text-[13px] font-semibold">{ex.lbl}</span>

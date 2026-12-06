@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import DerivationField from "@/components/derivation-field";
 
 const LOOP_WORDS = ["derive", "prove", "explain", "repeat"];
 
@@ -30,7 +29,6 @@ export default function HomePage() {
     <div className="max-w-[1200px] mx-auto px-5">
       {/* ---------- lead story ---------- */}
       <section className="relative pt-12 md:pt-16 pb-14 grid lg:grid-cols-[1.25fr_1fr] gap-12 items-start">
-        <DerivationField className="absolute inset-0 -z-10 h-full w-full" />
         <div className="relative">
           <div className="flex items-center gap-3 mb-7">
             <span className="pill-live">
@@ -123,7 +121,7 @@ export default function HomePage() {
                       style={{ WebkitTextStroke: on ? "0" : "1px var(--muted-2)" }}
                     >
                       {w}
-                      {on && <span className="not-italic text-accent">.</span>}
+                      {on && <span className="not-italic text-accent-strong">.</span>}
                     </span>
                   </li>
                 );
@@ -145,7 +143,7 @@ export default function HomePage() {
       {/* ---------- 01 the two rules ---------- */}
       <section className="pt-16 pb-14">
         <motion.div {...fade(reduce, 0)} className="flex items-baseline gap-4 mb-10 border-b border-hairline pb-4">
-          <span className="spec text-accent">01</span>
+          <span className="spec text-accent-strong">01</span>
           <h2 className="display text-[clamp(30px,4.5vw,52px)] leading-none tracking-tight">
             Two rules, applied relentlessly
           </h2>
@@ -183,7 +181,7 @@ export default function HomePage() {
       {/* ---------- 02 starter kb ---------- */}
       <section className="pt-14 pb-14 border-t border-hairline">
         <motion.div {...fade(reduce, 0)} className="flex items-baseline gap-4 mb-3 border-b border-hairline pb-4">
-          <span className="spec text-accent">02</span>
+          <span className="spec text-accent-strong">02</span>
           <h2 className="display text-[clamp(30px,4.5vw,52px)] leading-none tracking-tight">
             A starter knowledge base
           </h2>
@@ -241,7 +239,7 @@ export default function HomePage() {
       {/* ---------- 03 engine rules ---------- */}
       <section className="pt-14 pb-14 border-t border-hairline">
         <motion.div {...fade(reduce, 0)} className="flex items-baseline gap-4 mb-3 border-b border-hairline pb-4">
-          <span className="spec text-accent">03</span>
+          <span className="spec text-accent-strong">03</span>
           <h2 className="display text-[clamp(30px,4.5vw,52px)] leading-none tracking-tight">
             The engine, describing itself
           </h2>
@@ -275,7 +273,7 @@ export default function HomePage() {
       {/* ---------- 04 features ---------- */}
       <section className="pt-14 pb-16 border-t border-hairline">
         <motion.div {...fade(reduce, 0)} className="flex items-baseline gap-4 mb-10 border-b border-hairline pb-4">
-          <span className="spec text-accent">04</span>
+          <span className="spec text-accent-strong">04</span>
           <h2 className="display text-[clamp(30px,4.5vw,52px)] leading-none tracking-tight">
             Built to be checked
           </h2>
@@ -295,7 +293,7 @@ export default function HomePage() {
               transition={spring}
               className="border-t-2 border-ink pt-4"
             >
-              <p className="spec text-accent mb-2">0{i + 1}</p>
+              <p className="spec text-accent-strong mb-2">0{i + 1}</p>
               <h3 className="display text-[19px] leading-tight mb-2">{t}</h3>
               <p className="text-[13px] text-muted leading-relaxed">{b}</p>
             </motion.div>

@@ -38,11 +38,11 @@ export default function RootLayout({
                 <span className="hidden md:inline spec text-muted">est. 2026</span>
               </Link>
               <div className="flex items-center gap-1 flex-wrap justify-end text-[13px]">
-                <Link href="/" className="link-underline px-2 py-1 hover:text-accent transition-colors">
+                <Link href="/" className="link-underline px-2 py-1 hover:text-accent-strong transition-colors">
                   Home
                 </Link>
                 <span className="text-muted-2">/</span>
-                <Link href="/guide" className="link-underline px-2 py-1 hover:text-accent transition-colors">
+                <Link href="/guide" className="link-underline px-2 py-1 hover:text-accent-strong transition-colors">
                   Guide
                 </Link>
                 <span className="text-muted-2">/</span>

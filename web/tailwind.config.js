@@ -23,6 +23,7 @@ module.exports = {
         "muted-2": "var(--muted-2)",
         hairline: "var(--hairline)",
         accent: "var(--accent)",
+        "accent-strong": "var(--accent-strong)",
         "accent-soft": "var(--accent-soft)",
         "accent-ink": "var(--accent-ink)",
         proof: "var(--proof)",

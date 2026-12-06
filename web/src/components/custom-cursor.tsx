@@ -4,33 +4,17 @@ import { useEffect, useRef } from "react";
 
 const INTERACTIVE = "a,button,[role='button'],[role='tab'],[role='radio'],label,select";
 const TEXT_FIELDS = "input,textarea,select,[contenteditable='true']";
-const GAP = 16;
+const REST_SIZE = 30;
 
 export default function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-  const coordRef = useRef<HTMLSpanElement>(null);
-  const kindRef = useRef<HTMLSpanElement>(null);
-  const hLeftRef = useRef<HTMLDivElement>(null);
-  const hRightRef = useRef<HTMLDivElement>(null);
-  const vTopRef = useRef<HTMLDivElement>(null);
-  const vBottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const dot = dotRef.current;
     const ring = ringRef.current;
-    const label = labelRef.current;
-    const coord = coordRef.current;
-    const kind = kindRef.current;
-    const hLeft = hLeftRef.current;
-    const hRight = hRightRef.current;
-    const vTop = vTopRef.current;
-    const vBottom = vBottomRef.current;
-    if (!dot || !ring || !label || !coord || !kind || !hLeft || !hRight || !vTop || !vBottom) {
-      return;
-    }
+    if (!dot || !ring) return;
 
     document.documentElement.classList.add("has-custom-cursor");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,7 +23,11 @@ export default function CustomCursor() {
     let y = -100;
     let ringX = -100;
     let ringY = -100;
-    let mode: "rest" | "link" | "field" = "rest";
+    let ringW = REST_SIZE;
+    let ringH = REST_SIZE;
+    // the element the ring is currently magnetised to, if any
+    let magnetEl: HTMLElement | null = null;
+    let hidden = false;
     let raf = 0;
 
     const onMove = (e: PointerEvent) => {
@@ -47,51 +35,52 @@ export default function CustomCursor() {
       y = e.clientY;
     };
 
-    const setMode = (next: typeof mode) => {
-      if (next === mode) return;
-      mode = next;
-      ring.classList.toggle("cursor-ring--active", mode === "link");
-      dot.classList.toggle("cursor-dot--active", mode === "link" || mode === "field");
-      kind.textContent = mode === "link" ? "open" : mode === "field" ? "type" : "";
-      kind.hidden = mode === "rest";
-      coord.hidden = mode !== "rest";
-    };
-
     const onOver = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.closest?.(TEXT_FIELDS)) setMode("field");
-      else if (target?.closest?.(INTERACTIVE)) setMode("link");
-      else setMode("rest");
+      if (target?.closest?.(TEXT_FIELDS)) {
+        hidden = true;
+        magnetEl = null;
+      } else {
+        hidden = false;
+        magnetEl = (target?.closest?.(INTERACTIVE) as HTMLElement | null) ?? null;
+      }
+      ring.classList.toggle("is-active", !!magnetEl);
+      dot.classList.toggle("is-hidden", hidden || !!magnetEl);
+      ring.classList.toggle("is-hidden", hidden);
     };
 
-    const onLeave = () => ring.classList.add("is-out");
-    const onEnter = () => ring.classList.remove("is-out");
+    const onLeave = () => {
+      ring.classList.add("is-out");
+      dot.classList.add("is-out");
+    };
+    const onEnter = () => {
+      ring.classList.remove("is-out");
+      dot.classList.remove("is-out");
+    };
 
-    // Reticle lines track exactly; the ring trails with easing for weight.
     const tick = () => {
-      if (!reduce) {
-        ringX += (x - ringX) * 0.16;
-        ringY += (y - ringY) * 0.16;
-      } else {
-        ringX = x;
-        ringY = y;
+      // target: the magnetised element's centre and box, else the pointer
+      let tx = x;
+      let ty = y;
+      let tw = REST_SIZE;
+      let th = REST_SIZE;
+      if (magnetEl) {
+        const r = magnetEl.getBoundingClientRect();
+        tx = r.left + r.width / 2;
+        ty = r.top + r.height / 2;
+        tw = r.width + 14;
+        th = Math.max(r.height + 8, 28);
       }
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      hLeft.style.width = `${Math.max(0, x - GAP)}px`;
-      hLeft.style.top = `${y}px`;
-      hRight.style.left = `${x + GAP}px`;
-      hRight.style.width = `${Math.max(0, vw - x - GAP)}px`;
-      hRight.style.top = `${y}px`;
-      vTop.style.height = `${Math.max(0, y - GAP)}px`;
-      vTop.style.left = `${x}px`;
-      vBottom.style.top = `${y + GAP}px`;
-      vBottom.style.height = `${Math.max(0, vh - y - GAP)}px`;
-      vBottom.style.left = `${x}px`;
+      const ease = reduce ? 1 : 0.18;
+      ringX += (tx - ringX) * ease;
+      ringY += (ty - ringY) * ease;
+      ringW += (tw - ringW) * ease;
+      ringH += (th - ringH) * ease;
+
       dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
-      label.style.transform = `translate(${x + 14}px, ${y + 12}px)`;
-      if (mode === "rest") coord.textContent = `${Math.round(x)} · ${Math.round(y)}`;
+      ring.style.width = `${ringW}px`;
+      ring.style.height = `${ringH}px`;
       raf = requestAnimationFrame(tick);
     };
 
@@ -113,18 +102,8 @@ export default function CustomCursor() {
 
   return (
     <>
-      <div ref={hLeftRef} aria-hidden className="cursor-line cursor-line--h" />
-      <div ref={hRightRef} aria-hidden className="cursor-line cursor-line--h" />
-      <div ref={vTopRef} aria-hidden className="cursor-line cursor-line--v" />
-      <div ref={vBottomRef} aria-hidden className="cursor-line cursor-line--v" />
-      <div ref={ringRef} aria-hidden className="cursor-ring-wrap">
-        <div className="cursor-ring" />
-      </div>
+      <div ref={ringRef} aria-hidden className="cursor-ring" />
       <div ref={dotRef} aria-hidden className="cursor-dot" />
-      <div ref={labelRef} aria-hidden className="cursor-label">
-        <span ref={coordRef}>0 · 0</span>
-        <span ref={kindRef} hidden />
-      </div>
     </>
   );
 }
