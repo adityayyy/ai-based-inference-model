@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench — Inference Rules</title>
+<meta name="description" content="Run forward chaining with Modus Ponens and Modus Tollens on your own facts and rules. See every conclusion, trace step and proof path.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">∴</span> Inference Rules</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/workbench" aria-current="page">Workbench</a>
+    <a href="/guide">Guide</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="side" aria-label="Premises and rules">
+    <section class="side__section">
+      <div class="side__head">
+        <h2>Facts</h2>
+        <span class="count" id="factCount">0</span>
+      </div>
+      <ul id="facts" class="facts"></ul>
+      <form id="factForm" class="field" novalidate>
+        <label for="factInput">Add a fact</label>
+        <input class="input" id="factInput" name="fact" placeholder="A, or ~B" autocomplete="off" spellcheck="false">
+        <div class="actions"><button class="btn btn--block" type="submit">Add fact</button></div>
+        <p class="error" id="factError" role="alert" hidden></p>
+        <p class="hint">Prefix ~ for “not”, as in ~B.</p>
+      </form>
+    </section>
+
+    <section class="side__section">
+      <div class="side__head">
+        <h2>Rules</h2>
+        <span class="count" id="ruleCount">0</span>
+      </div>
+      <ul id="rules" class="rules"></ul>
+      <form id="ruleForm" class="field" novalidate>
+        <label for="ruleInput">Add a rule</label>
+        <input class="input" id="ruleInput" name="rule" placeholder="A -> B" autocomplete="off" spellcheck="false">
+        <div class="actions"><button class="btn btn--block" type="submit">Add rule</button></div>
+        <p class="error" id="ruleError" role="alert" hidden></p>
+        <p class="hint">Two premises: A &amp; B -> C.</p>
+      </form>
+    </section>
+
+    <section class="side__section">
+      <div class="side__head"><h2>Examples</h2></div>
+      <button class="btn example" type="button" data-demo="1">
+        <span class="lbl">Starter knowledge base</span>
+        <code>RAIN → WET_GROUND → SLIPPERY</code>
+      </button>
+      <button class="btn example" type="button" data-demo="2">
+        <span class="lbl">Textbook chain</span>
+        <code>A → B → C → D</code>
+      </button>
+      <button class="btn example" type="button" data-demo="3">
+        <span class="lbl">Modus Tollens</span>
+        <code>~B with A → B</code>
+      </button>
+      <button class="btn example" type="button" data-demo="4">
+        <span class="lbl">System rules</span>
+        <code>how the engine reasons</code>
+      </button>
+    </section>
+
+    <section class="side__section rulekey">
+      <div class="side__head"><h2>Rules applied</h2></div>
+      <dl>
+        <div>
+          <dt>Modus Ponens</dt>
+          <dd>P → Q, P <b>⊢ Q</b></dd>
+        </div>
+        <div>
+          <dt>Modus Tollens</dt>
+          <dd>P → Q, ~Q <b>⊢ ~P</b></dd>
+        </div>
+      </dl>
+    </section>
+  </aside>
+
+  <main class="main">
+    <section class="hero reveal reveal--pop">
+      <div class="hero__pills">
+        <span class="pill pill--live"><span class="dot"></span> Engine ready</span>
+        <span class="pill">16 automated tests</span>
+      </div>
+      <h1>Work out what <mark>follows</mark>.</h1>
+      <p>Facts on the left, rules below them. Press run and the engine derives <strong>every conclusion that must hold</strong>, then shows each step and the path behind any answer.</p>
+    </section>
+
+    <div class="actions">
+      <button class="btn btn--primary" id="runBtn" type="button">Run inference</button>
+      <button class="btn btn--ghost" id="resetBtn" type="button">Reset</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="alert" id="alert" role="alert" hidden></div>
+
+    <section class="card reveal">
+      <div class="card__head">
+        <h2>Conclusions</h2>
+        <span class="card__meta" id="count"></span>
+      </div>
+      <ul class="conclusions" id="derived"></ul>
+      <p class="empty" id="derivedEmpty">Nothing derived yet. Press Run inference.</p>
+    </section>
+
+    <section class="card reveal">
+      <div class="card__head">
+        <h2>Proof trace</h2>
+        <span class="card__meta">in order</span>
+      </div>
+      <ol class="trace" id="trace"></ol>
+      <p class="empty" id="traceEmpty">Each rule that fires is recorded here, step by step.</p>
+    </section>
+
+    <section class="card reveal">
+      <div class="card__head">
+        <h2>Ask</h2>
+        <span class="card__meta sub">Is it provable, and by what path?</span>
+      </div>
+      <form id="proveForm" class="prove" novalidate>
+        <input class="input" id="proveInput" placeholder="Fact to prove, e.g. ~SAFE_TO_RUN" autocomplete="off" spellcheck="false" aria-label="Fact to prove">
+        <button class="btn" type="submit">Prove</button>
+      </form>
+      <p class="error" id="proveError" role="alert" hidden></p>
+      <div class="proof" id="proof" aria-live="polite" hidden></div>
+    </section>
+
+    <p class="foot">Forward chaining with Modus Ponens and Modus Tollens. Duplicate conclusions are never stored; contradictions are reported, not hidden.</p>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <span>Inference Rules · AI-based logical reasoning</span>
+  <nav aria-label="Footer">
+    <a href="/">Home</a>
+    <a href="/guide">Guide</a>
+    <a href="/workbench">Workbench</a>
+  </nav>
+</footer>
+
+<script src="/workbench.js"></script>
+</body>
+</html>

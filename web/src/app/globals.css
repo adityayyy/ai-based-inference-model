@@ -1,0 +1,454 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg: #f0ece3;
+    --paper: #faf8f2;
+    --paper-2: #f4f0e8;
+    --ink: #17150f;
+    --ink-soft: #3f3a2f;
+    --muted: #6d675a;
+    --muted-2: #9a948a;
+    --hairline: rgba(23, 21, 15, 0.16);
+    --accent: #e8491d;
+    --accent-ink: #fff7f2;
+    --on-accent: #17150f;
+    --accent-soft: #fbe3d8;
+    --proof: #1e6b45;
+    --proof-soft: #e2ede5;
+    --warn: #b23a1f;
+    --warn-soft: #f7e3dc;
+    --band: #17150f;
+    --band-text: #f0ece3;
+    --band-muted: #b9b5a8;
+    --dot: rgba(23, 21, 15, 0.05);
+    --focus-ring: rgba(23, 21, 15, 0.12);
+    --pop: #17150f;
+    --shadow-card: none;
+    --shadow-card-hover: 0 4px 18px rgba(23, 21, 15, 0.1);
+    --shadow-nav: none;
+    --shadow-pop: 0 8px 20px -6px rgba(23, 21, 15, 0.35);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto,
+      sans-serif;
+    --font-mono: var(--font-plex), ui-monospace, Consolas, monospace;
+    --font-display: Georgia, "Times New Roman", serif;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --bg: #12110c;
+    --paper: #1a1912;
+    --paper-2: #16150f;
+    --ink: #f1eee4;
+    --ink-soft: #cfcabc;
+    --muted: #a19c8d;
+    --muted-2: #6f6b5e;
+    --hairline: rgba(241, 238, 228, 0.14);
+    --accent: #ff5c2e;
+    --accent-ink: #1a120c;
+    --on-accent: #17150f;
+    --accent-soft: rgba(255, 92, 46, 0.14);
+    --proof: #4ecf8f;
+    --proof-soft: rgba(78, 207, 143, 0.13);
+    --warn: #ff7a5c;
+    --warn-soft: rgba(255, 122, 92, 0.12);
+    --band: #1d1c14;
+    --band-text: #f1eee4;
+    --band-muted: #8f8b7e;
+    --dot: rgba(241, 238, 228, 0.04);
+    --focus-ring: rgba(241, 238, 228, 0.14);
+    --pop: #000000;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-card-hover: 0 4px 18px rgba(0, 0, 0, 0.45);
+    --shadow-nav: none;
+    --shadow-pop: 0 8px 20px -6px rgba(0, 0, 0, 0.6);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    margin: 0;
+    min-height: 100vh;
+    background-image: linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(100% - 1px),
+      var(--dot) calc(100% - 1px)
+    );
+    background-size: 120px 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.93em;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .card {
+    @apply bg-paper border border-hairline rounded-card;
+    transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out),
+      border-color 0.18s var(--ease-out);
+  }
+  .card--hover:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--ink);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 font-semibold text-[12px] uppercase tracking-[0.1em] text-ink transition-[background-color,border-color,color,box-shadow,transform] duration-150 cursor-pointer whitespace-nowrap;
+    font-family: var(--font-mono);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: transparent;
+  }
+  .btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    @apply btn font-bold;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 3px 3px 0 var(--pop);
+  }
+  .btn-primary:hover {
+    background: var(--accent);
+    filter: brightness(1.06);
+    color: var(--on-accent);
+    box-shadow: 1px 1px 0 var(--pop);
+    transform: translate(2px, 2px);
+  }
+  .btn-primary:active {
+    box-shadow: 0 0 0 var(--pop);
+    transform: translate(3px, 3px);
+  }
+
+  .btn-ghost {
+    @apply btn border-transparent;
+    color: var(--muted);
+  }
+  .btn-ghost:hover {
+    background: rgba(23, 21, 15, 0.06);
+    color: var(--ink);
+  }
+
+  .btn--block {
+    width: 100%;
+  }
+
+  .label {
+    @apply text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted;
+    font-family: var(--font-mono);
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-2 px-2.5 py-1 rounded-pill text-[11.5px] font-medium whitespace-nowrap;
+    border: 1px solid var(--hairline);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .pill-live {
+    @apply pill;
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--proof);
+    flex: none;
+  }
+
+  .input {
+    @apply w-full px-0 py-2 font-mono text-[13.5px] transition-colors duration-150;
+    border: none;
+    border-bottom: 1px solid var(--hairline);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+  .input::placeholder {
+    color: var(--muted-2);
+  }
+  .input:focus {
+    border-bottom-color: var(--accent);
+  }
+  .input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: transparent;
+    font: 500 11.5px var(--font-mono);
+    color: var(--ink);
+  }
+  .chip--tag {
+    font: 600 10.5px var(--font-mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .chip--proof {
+    background: var(--proof-soft);
+    border-color: rgba(30, 107, 69, 0.35);
+    color: var(--proof);
+    font-weight: 700;
+  }
+  .chip--warn {
+    background: var(--warn-soft);
+    border-color: rgba(178, 58, 31, 0.35);
+    color: var(--warn);
+    font-weight: 700;
+  }
+
+  .band {
+    background: var(--band);
+    color: var(--band-text);
+  }
+  .band .btn {
+    border-color: var(--band-muted);
+    color: var(--band-text);
+    background: transparent;
+    box-shadow: none;
+  }
+  .band .btn:hover {
+    background: var(--band-text);
+    border-color: var(--band-text);
+    color: var(--band);
+  }
+
+  .rule-x {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .spec {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 2px;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s var(--ease-out);
+  }
+  .link-underline:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+@layer utilities {
+  .animate-blink {
+    animation: blink 1.6s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* ---------- custom cursor: reticle (fine pointers only) ---------- */
+
+.cursor-line,
+.cursor-ring-wrap,
+.cursor-dot,
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  pointer-events: none;
+  display: none;
+}
+
+@media (pointer: fine) {
+  .cursor-line {
+    display: block;
+  }
+  .cursor-ring-wrap {
+    display: grid;
+  }
+  .cursor-dot {
+    display: block;
+  }
+  .cursor-label {
+    display: flex;
+  }
+}
+
+/* crosshair rules spanning the viewport, broken around the pointer */
+.cursor-line {
+  background: var(--hairline);
+}
+.cursor-line--h {
+  height: 1px;
+}
+.cursor-line--v {
+  width: 1px;
+}
+
+.cursor-ring-wrap {
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.cursor-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--muted-2);
+  transition: width 0.25s var(--ease-out), height 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out);
+}
+
+/* over links and buttons: expanded accent ring, core retracts */
+.cursor-ring-wrap.cursor-ring--active .cursor-ring {
+  width: 46px;
+  height: 46px;
+  border-color: var(--accent);
+}
+
+.cursor-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.cursor-dot.cursor-dot--active {
+  opacity: 0;
+}
+
+/* mono readout: live coordinates, or the hovered element's kind */
+.cursor-label {
+  align-items: center;
+  gap: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cursor-label span[hidden] {
+  display: none;
+}
+.cursor-label span + span {
+  color: var(--accent);
+}
+
+.cursor-ring-wrap.is-out {
+  opacity: 0;
+}
+
+/* Hide the native arrow only where the custom cursor is running. */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor body,
+  html.has-custom-cursor * {
+    cursor: none;
+  }
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select {
+    cursor: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

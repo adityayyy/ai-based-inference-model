@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide — Inference Rules</title>
+<meta name="description" content="How the forward-chaining engine works: the loop, the trace format, proof paths, the system rules and answers to likely viva questions.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">∴</span> Inference Rules</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/workbench">Workbench</a>
+    <a href="/guide" aria-current="page">Guide</a>
+  </nav>
+</header>
+
+<main>
+  <header class="page-head reveal reveal--pop">
+    <div class="pills">
+      <span class="pill pill--live"><span class="dot"></span> 16 automated tests</span>
+      <span class="pill">Forward chaining</span>
+    </div>
+    <h1>How the engine <mark>reasons</mark>.</h1>
+    <p class="lede">One loop, two inference rules, and a record of every step. This page is the short version of the algorithm, the trace format and the questions a viva is likely to ask.</p>
+  </header>
+
+  <div class="guide-body">
+    <section class="guide-section reveal">
+      <h2>The loop</h2>
+      <p><code>InferenceEngine.run()</code> repeats a full pass over the rules until a pass adds nothing new. That is forward chaining: start from what is known and derive everything reachable.</p>
+      <ol class="ordered">
+        <li><strong>Take the next rule</strong> and check its premises against every known fact.</li>
+        <li><strong>Try Modus Ponens.</strong> If all premises are known and the conclusion is not, derive the conclusion.</li>
+        <li><strong>Try Modus Tollens.</strong> If the negated conclusion is known and all other premises are known, derive the negation of the missing premise.</li>
+        <li><strong>Repeat the pass.</strong> New facts can unlock rules that were checked earlier, so a new pass is required.</li>
+        <li><strong>Stop when a full pass adds nothing.</strong> Duplicate facts are refused before they are stored, so the loop always terminates.</li>
+      </ol>
+    </section>
+
+    <section class="guide-section reveal">
+      <h2>The trace format</h2>
+      <p>Every derivation writes one line. The workbench renders the same information as cards; the terminal menu prints it verbatim.</p>
+      <pre class="code"><i>Step 1:</i> Modus Ponens on <b>R1</b> (A -> B) using fact <b>A</b>, derived <b>B</b>
+<i>Step 2:</i> Modus Ponens on <b>R2</b> (B -> C) using fact <b>B</b>, derived <b>C</b>
+<i>Step 3:</i> Modus Ponens on <b>R3</b> (C -> D) using fact <b>C</b>, derived <b>D</b></pre>
+    </section>
+
+    <section class="guide-section reveal">
+      <h2>Proof paths</h2>
+      <p>Each derived fact stores the name of the rule that produced it. A query follows those links backwards until it reaches facts the user asserted, so the answer arrives with its justification.</p>
+      <pre class="code">PROVEN
+  A given as fact
+  B via Modus Ponens on R1 (A -> B)
+  C via Modus Ponens on R2 (B -> C)
+  <b>∴ D via Modus Ponens on R3 (C -> D)</b></pre>
+    </section>
+
+    <section class="guide-section reveal">
+      <h2>Rules about the engine</h2>
+      <p>The System rules example encodes the engine's own behaviour as propositions. Run it and the engine derives facts about how it reasons.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Engine behaviour</th><th>Expressed as a rule</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Modus Ponens may fire</td><td><code>all_premises_known &amp; conclusion_absent → modus_ponens_fires</code></td></tr>
+            <tr><td>The conclusion is derived</td><td><code>modus_ponens_fires → fact_derived</code></td></tr>
+            <tr><td>A derived fact is stored once</td><td><code>fact_derived → stored_once</code></td></tr>
+            <tr><td>A duplicate is ignored</td><td><code>fact_derived &amp; already_known → duplicate_skipped</code></td></tr>
+            <tr><td>Modus Tollens may fire</td><td><code>negated_conclusion_known &amp; other_premises_known → modus_tollens_fires</code></td></tr>
+            <tr><td>The negated premise is derived</td><td><code>modus_tollens_fires → negated_premise_derived</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-section reveal">
+      <h2>Questions a viva will ask</h2>
+      <dl class="qa">
+        <div>
+          <dt>Why forward chaining?</dt>
+          <dd>It is data-driven: start from known facts and derive everything reachable. It fits the task and produces the step-by-step trace naturally.</dd>
+        </div>
+        <div>
+          <dt>Why repeat the loop?</dt>
+          <dd>One pass only sees facts known when each rule was examined. New facts can enable rules checked earlier in the same pass.</dd>
+        </div>
+        <div>
+          <dt>How are duplicates prevented?</dt>
+          <dd>Before storing, the engine checks whether the fact is already known. The same check stops a rule from re-firing forever.</dd>
+        </div>
+        <div>
+          <dt>When is an inference valid?</dt>
+          <dd>Modus Ponens needs every premise present and the conclusion absent. Modus Tollens needs the negated conclusion plus every other premise. Otherwise nothing is derived.</dd>
+        </div>
+        <div>
+          <dt>What happens on a contradiction?</dt>
+          <dd>If X and ~X are both known, the engine reports both. It does not silently choose one, because the knowledge base is then inconsistent.</dd>
+        </div>
+        <div>
+          <dt>What is not supported?</dt>
+          <dd>Only Modus Ponens and Modus Tollens. No resolution, no variables or quantifiers; compound premises are conjunctions only, with no OR.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="guide-section reveal">
+      <h2>Test results</h2>
+      <p>The required cases — valid Modus Ponens, valid Modus Tollens, missing premise, irrelevant premises, multi-step chain — plus duplicate prevention, contradictions, compound premises and proof paths:</p>
+      <pre class="code">Ran 16 tests in 0.002s
+
+<b>OK</b></pre>
+    </section>
+
+    <section class="guide-section reveal">
+      <h2>Run it yourself</h2>
+      <p>Everything runs from the project folder with plain Python 3.8+. No packages to install.</p>
+      <pre class="code">python webui.py        # browser workbench at 127.0.0.1:8765
+python main.py         # terminal menu
+python demo.py         # eight scripted cases
+python -m unittest -v  # the test suite</pre>
+      <div class="cta-row">
+        <a class="btn btn--primary" href="/workbench">Open the workbench</a>
+        <a class="btn" href="/">Back to home</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <span>Inference Rules · AI-based logical reasoning</span>
+  <nav aria-label="Footer">
+    <a href="/">Home</a>
+    <a href="/guide">Guide</a>
+    <a href="/workbench">Workbench</a>
+  </nav>
+</footer>
+
+<script>
+  (function(){
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach((el)=>observer.observe(el));
+  })();
+</script>
+
+</body>
+</html>

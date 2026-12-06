@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference Rules — AI-based logical reasoning</title>
+<meta name="description" content="A forward-chaining reasoning engine that applies Modus Ponens and Modus Tollens, with a full proof trace, duplicate safety and contradiction detection.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">∴</span> Inference Rules</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/" aria-current="page">Home</a>
+    <a href="/workbench">Workbench</a>
+    <a href="/guide">Guide</a>
+  </nav>
+</header>
+
+<main>
+  <section class="home-hero reveal reveal--pop">
+    <div class="hero__copy">
+      <div class="pills reveal">
+        <span class="pill pill--live"><span class="dot"></span> Runs locally</span>
+        <span class="pill">Python standard library</span>
+        <span class="pill">Zero dependencies</span>
+      </div>
+      <h1>Reasoning you can <mark>audit</mark>.</h1>
+      <p class="lede reveal">A forward-chaining engine for propositional logic. Give it facts and if–then rules; it derives every conclusion that must follow, records each step, and explains the path behind any answer.</p>
+      <div class="cta-row reveal">
+        <a class="btn btn--primary btn--lg" href="/workbench">Open the workbench</a>
+        <a class="btn btn--lg" href="/guide">Read how it works</a>
+      </div>
+    </div>
+
+    <div class="hero__visual reveal reveal--pop">
+      <div class="hero__card">
+        <div class="hero__card__head">Proof for ~SAFE_TO_RUN</div>
+        <ol class="hero__trace">
+          <li class="pcard-line">RAIN given as fact</li>
+          <li class="pcard-line">WET_GROUND via Modus Ponens on R1 (RAIN → WET_GROUND)</li>
+          <li class="pcard-line">SLIPPERY via Modus Ponens on R2 (WET_GROUND → SLIPPERY)</li>
+          <li class="pcard-line pcard-line--end">~SAFE_TO_RUN via Modus Ponens on R3 (SLIPPERY → ~SAFE_TO_RUN)</li>
+        </ol>
+        <div class="hero__card__foot">Every line names the rule and the fact it used.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section__head">
+      <h2>Two rules, applied relentlessly</h2>
+      <p>The engine knows exactly two inference rules. It applies them to every rule in the knowledge base, over and over, until nothing new appears.</p>
+    </div>
+    <div class="rules-grid">
+      <article class="rule-card reveal">
+        <h3>Modus Ponens</h3>
+        <div class="derivation">
+          <div class="derivation__stack"><span>P → Q</span><span>P</span></div>
+          <div class="derivation__bar"></div>
+          <div class="derivation__result">Q</div>
+        </div>
+        <p>If a rule says P implies Q and P is known, then Q is true. This is the rule that drives chains forward.</p>
+      </article>
+      <article class="rule-card reveal">
+        <h3>Modus Tollens</h3>
+        <div class="derivation">
+          <div class="derivation__stack"><span>P → Q</span><span>~Q</span></div>
+          <div class="derivation__bar"></div>
+          <div class="derivation__result">~P</div>
+        </div>
+        <p>If P implies Q but Q is known to be false, then P cannot be true. Negation is written with a leading ~.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section__head">
+      <h2>A starter knowledge base</h2>
+      <p>Every session begins with a small weather example. It is just facts and rules — the workbench shows what one run derives from them.</p>
+    </div>
+    <div class="kb-grid">
+      <div class="kb-card reveal">
+        <h3>Facts and rules</h3>
+        <ul class="chips" aria-label="Starter facts">
+          <li>RAIN</li>
+        </ul>
+        <div class="kb-rule"><span class="tag">R1</span><code>RAIN → WET_GROUND</code></div>
+        <div class="kb-rule"><span class="tag">R2</span><code>WET_GROUND → SLIPPERY</code></div>
+        <div class="kb-rule" style="margin-bottom:0"><span class="tag">R3</span><code>SLIPPERY → ~SAFE_TO_RUN</code></div>
+        <div class="kb-note"><span class="dot"></span> Loaded when the server starts</div>
+      </div>
+      <div class="kb-card reveal">
+        <h3>What one run derives</h3>
+        <ol>
+          <li class="pcard-line">Modus Ponens on R1 (RAIN → WET_GROUND) using RAIN → derived WET_GROUND</li>
+          <li class="pcard-line">Modus Ponens on R2 (WET_GROUND → SLIPPERY) using WET_GROUND → derived SLIPPERY</li>
+          <li class="pcard-line pcard-line--end">Modus Ponens on R3 (SLIPPERY → ~SAFE_TO_RUN) using SLIPPERY → derived ~SAFE_TO_RUN</li>
+        </ol>
+        <div class="kb-note"><span class="dot"></span> Three conclusions, three trace steps, no duplicates</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section__head">
+      <h2>Rules that describe the engine</h2>
+      <p>The engine can reason about its own behaviour. The System rules example encodes when a rule may fire, what gets stored, and what gets skipped — then the engine derives those facts with the same two rules.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Engine behaviour</th><th>Expressed as a rule</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Modus Ponens may fire</td><td><code>all_premises_known &amp; conclusion_absent → modus_ponens_fires</code></td></tr>
+          <tr><td>The conclusion is derived</td><td><code>modus_ponens_fires → fact_derived</code></td></tr>
+          <tr><td>A derived fact is stored once</td><td><code>fact_derived → stored_once</code></td></tr>
+          <tr><td>A duplicate is ignored</td><td><code>fact_derived &amp; already_known → duplicate_skipped</code></td></tr>
+          <tr><td>Modus Tollens may fire</td><td><code>negated_conclusion_known &amp; other_premises_known → modus_tollens_fires</code></td></tr>
+          <tr><td>The negated premise is derived</td><td><code>modus_tollens_fires → negated_premise_derived</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="kb-note" style="margin-top:14px">Contradictions are detected separately: if both <code>X</code> and <code>~X</code> are known, the checker raises a warning instead of hiding one of them.</p>
+  </section>
+
+  <section class="section reveal">
+    <div class="section__head">
+      <h2>Built to be checked</h2>
+      <p>Inference is only useful if it is honest about what it did and did not prove.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature reveal">
+        <h3>Premise validation</h3>
+        <p>A rule fires only when every premise is already known. Missing premises derive nothing.</p>
+      </article>
+      <article class="feature reveal">
+        <h3>Duplicate prevention</h3>
+        <p>The same fact is never derived or stored twice, so the loop always terminates.</p>
+      </article>
+      <article class="feature reveal">
+        <h3>Contradiction detection</h3>
+        <p>If X and ~X are both known, the workbench warns instead of silently picking a side.</p>
+      </article>
+      <article class="feature reveal">
+        <h3>Proof paths</h3>
+        <p>Each derived fact remembers its rule; queries walk those links back to the given facts.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>Inference Rules · AI-based logical reasoning</span>
+  <nav aria-label="Footer">
+    <a href="/">Home</a>
+    <a href="/guide">Guide</a>
+    <a href="/workbench">Workbench</a>
+  </nav>
+</footer>
+
+<script>
+  (function(){
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach((el)=>observer.observe(el));
+  })();
+</script>
+
+</body>
+</html>
