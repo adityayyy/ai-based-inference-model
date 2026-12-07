@@ -110,7 +110,7 @@ Step 3: Modus Ponens on R3 (C -> D) using fact C, derived D`}
           The System rules example encodes the engine&apos;s own behaviour as propositions. Run it
           and the engine derives facts about how it reasons.
         </p>
-        <div className="card overflow-hidden">
+        <div className="card overflow-x-auto">
           <table className="w-full text-left text-[13px] border-collapse min-w-[560px]">
             <tbody className="divide-y divide-hairline">
               {SYSTEM.map(([b, r]) => (
@@ -159,7 +159,7 @@ python main.py         # terminal menu
 python demo.py         # eight scripted cases
 python -m unittest -v  # the test suite`}
         </pre>
-        <div className="flex items-center gap-3 mt-6">
+        <div className="flex flex-wrap items-center gap-3 mt-6">
           <Link href="/workbench" className="btn-primary no-underline">
             Open the workbench
           </Link>

@@ -30,7 +30,7 @@ export default function RootLayout({
         <header className="px-5">
           <div className="max-w-[1200px] mx-auto">
             {/* masthead */}
-            <div className="flex items-end justify-between gap-6 py-5 mt-2 border-b-[3px] border-double border-ink">
+            <div className="flex flex-wrap items-end justify-between gap-6 py-5 mt-2 border-b-[3px] border-double border-ink">
               <Link href="/" className="flex items-baseline gap-3 no-underline">
                 <span className="display text-[clamp(28px,4vw,44px)] leading-none tracking-tight">
                   Inference Rules
@@ -55,7 +55,7 @@ export default function RootLayout({
           </div>
         </header>
         <main className="relative min-h-[70vh]">{children}</main>
-        <footer className="mt-24 band">
+        <footer className="band">
           <div className="max-w-[1200px] mx-auto px-5 py-12 flex items-end justify-between gap-6 flex-wrap">
             <div>
               <p className="display text-[clamp(30px,5vw,56px)] leading-none tracking-tight">
@@ -64,13 +64,13 @@ export default function RootLayout({
               <p className="spec mt-3 text-[#8f8b7f]">Set in Georgia &amp; Inter · © 2026</p>
             </div>
             <div className="flex items-center gap-5 text-[13px] pb-1">
-              <Link href="/" className="text-[#b9b5a8] hover:text-[#f1eee4] no-underline">
+              <Link href="/" className="inline-block py-1 text-[#b9b5a8] hover:text-[#f1eee4] no-underline">
                 Home
               </Link>
-              <Link href="/guide" className="text-[#b9b5a8] hover:text-[#f1eee4] no-underline">
+              <Link href="/guide" className="inline-block py-1 text-[#b9b5a8] hover:text-[#f1eee4] no-underline">
                 Guide
               </Link>
-              <Link href="/workbench" className="text-[#b9b5a8] hover:text-[#f1eee4] no-underline">
+              <Link href="/workbench" className="inline-block py-1 text-[#b9b5a8] hover:text-[#f1eee4] no-underline">
                 Workbench
               </Link>
             </div>

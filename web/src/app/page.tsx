@@ -30,7 +30,7 @@ export default function HomePage() {
       {/* ---------- lead story ---------- */}
       <section className="relative pt-12 md:pt-16 pb-14 grid lg:grid-cols-[1.25fr_1fr] gap-12 items-start">
         <div className="relative">
-          <div className="flex items-center gap-3 mb-7">
+          <div className="flex flex-wrap items-center gap-3 mb-7">
             <span className="pill-live">
               <span className="dot" />
               Runs locally
@@ -69,7 +69,7 @@ export default function HomePage() {
             explains the path behind any answer.
           </motion.p>
 
-          <motion.div {...fade(reduce, 1)} className="mt-8 flex items-center gap-4">
+          <motion.div {...fade(reduce, 1)} className="mt-8 flex flex-wrap items-center gap-4">
             <Link href="/workbench" className="btn-primary no-underline">
               Open the workbench →
             </Link>

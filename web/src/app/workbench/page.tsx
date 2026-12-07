@@ -136,9 +136,9 @@ export default function WorkbenchPage() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-[340px_minmax(0,1fr)] gap-7 items-start">
+      <div className="grid md:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)] gap-7 items-start">
         {/* input column */}
-        <aside className="flex flex-col gap-5">
+        <aside className="flex flex-col gap-5 min-w-0">
           <section className="card p-5">
             <div className="flex items-baseline justify-between mb-3">
               <h2 className="label !text-ink">Facts</h2>
@@ -191,7 +191,7 @@ export default function WorkbenchPage() {
                 rules.map((r: any) => (
                   <li key={r.name} className="flex items-baseline gap-2.5 rounded-[10px] bg-paper-2 border border-hairline px-3 py-2 font-mono text-[12px]">
                     <span className="text-muted-2">{r.name}</span>
-                    <span className="truncate">
+                    <span className="truncate min-w-0">
                       {r.premises.join(" ∧ ")} → {r.conclusion}
                     </span>
                   </li>
