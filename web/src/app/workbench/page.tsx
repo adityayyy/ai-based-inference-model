@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Plus, Play, RotateCcw, CornerDownLeft } from "lucide-react";
 import { api, type KBState, type ProveResult } from "@/lib/api";
 
 const EXAMPLES = [
-  { id: "1", lbl: "Starter knowledge base", code: "RAIN → WET_GROUND → SLIPPERY" },
-  { id: "2", lbl: "Textbook chain", code: "A → B → C → D" },
-  { id: "3", lbl: "Modus Tollens", code: "~B with A → B" },
-  { id: "4", lbl: "System rules", code: "how the engine reasons" },
+  { id: "1", lbl: "Starter knowledge base", code: "RAIN → WET_GROUND → SLIPPERY", target: "~SAFE_TO_RUN" },
+  { id: "2", lbl: "Textbook chain", code: "A → B → C → D", target: "D" },
+  { id: "3", lbl: "Modus Tollens", code: "~B with A → B", target: "~A" },
+  { id: "4", lbl: "System rules", code: "how the engine reasons", target: "duplicate_skipped" },
+  { id: "5", lbl: "Fault diagnosis", code: "hot engine, bad temp reading", target: "stop_now" },
+  { id: "6", lbl: "Project planning", code: "team ready, no kickoff", target: "internal_only" },
 ];
 
 export default function WorkbenchPage() {
@@ -21,6 +23,7 @@ export default function WorkbenchPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [proof, setProof] = useState<{ ok: boolean; lines: string[] } | null>(null);
+  const askRef = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -73,6 +76,29 @@ export default function WorkbenchPage() {
       setError(e.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // One click per example: load it, run inference, then prove its target fact
+  // so the proof path is on screen without typing anything.
+  const loadExample = async (ex: (typeof EXAMPLES)[number]) => {
+    setProof(null);
+    const loaded = await send("/demo", { which: ex.id });
+    if (!loaded) return;
+    const ran = await send("/run", {}, loaded);
+    if (!ran) return;
+    setProveInput(ex.target);
+    try {
+      const data = (await api("/prove", ran, { query: ex.target })) as ProveResult;
+      setState(data.state);
+      setProof({ ok: data.ok, lines: data.lines });
+      setError(null);
+      // On stacked (mobile) layouts the Ask panel is far below the examples.
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        askRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    } catch (e: any) {
+      setError(e.message);
     }
   };
 
@@ -228,15 +254,16 @@ export default function WorkbenchPage() {
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex.id}
-                  onClick={async () => {
-                    const loaded = await send("/demo", { which: ex.id });
-                    if (loaded) await send("/run", {}, loaded);
-                  }}
-                  className="text-left rounded-[10px] border border-transparent px-3 py-2 hover:bg-paper-2 hover:border-hairline transition-all group"
+                  onClick={() => loadExample(ex)}
+                  disabled={loading}
+                  className="text-left rounded-[10px] border border-transparent px-3 py-2 hover:bg-paper-2 hover:border-hairline transition-all group disabled:opacity-60"
                 >
                   <span className="block text-[13px] font-semibold">{ex.lbl}</span>
                   <span className="block text-[11px] font-mono text-muted-2 group-hover:text-muted">
                     {ex.code}
+                  </span>
+                  <span className="block text-[10.5px] font-mono text-muted-2">
+                    ⊢ proves {ex.target}
                   </span>
                 </button>
               ))}
@@ -342,7 +369,7 @@ export default function WorkbenchPage() {
           </section>
 
           {/* ask */}
-          <section className="card p-6">
+          <section className="card p-6" ref={askRef}>
             <div className="flex items-baseline justify-between mb-4">
               <h2 className="text-[15px] font-bold">Ask</h2>
               <span className="font-mono text-[11px] text-muted-2">Is it provable, and by what path?</span>

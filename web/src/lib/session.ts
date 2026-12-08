@@ -87,6 +87,32 @@ export function loadDemo(session: Session, which: string): string {
     }
     return "Loaded the system rules: the engine now reasons about its own inference.";
   }
+  if (which === "5") {
+    for (const fact of ["engine_hot", "~temp_normal", "pump_running"]) kb.addFact(fact);
+    for (const text of [
+      "engine_hot -> warning_light",
+      "warning_light & pump_running -> overheating",
+      "overheating -> ~drive_safe",
+      "coolant_ok -> temp_normal",
+      "temp_normal -> gauge_green",
+      "~coolant_ok & overheating -> stop_now",
+    ]) {
+      kb.addRule(parseRule(text));
+    }
+    return "Loaded fault diagnosis: a hot engine, a running pump and a bad temperature reading.";
+  }
+  if (which === "6") {
+    for (const fact of ["team_available", "budget_approved", "~kickoff"]) kb.addFact(fact);
+    for (const text of [
+      "team_available & budget_approved -> project_starts",
+      "project_starts -> deadline_set",
+      "client_confirmed -> kickoff",
+      "deadline_set & ~kickoff -> internal_only",
+    ]) {
+      kb.addRule(parseRule(text));
+    }
+    return "Loaded project planning: team and budget are ready, but the client has not confirmed.";
+  }
   kb.addFact("RAIN");
   for (const text of [
     "RAIN -> WET_GROUND",

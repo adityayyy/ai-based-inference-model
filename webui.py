@@ -46,6 +46,30 @@ def load_demo(which):
         ):
             KB.add_rule(parse_rule(text))
         return "Loaded the system rules: the engine now reasons about its own inference."
+    if which == "5":
+        for fact in ("engine_hot", "~temp_normal", "pump_running"):
+            KB.add_fact(fact)
+        for text in (
+            "engine_hot -> warning_light",
+            "warning_light & pump_running -> overheating",
+            "overheating -> ~drive_safe",
+            "coolant_ok -> temp_normal",
+            "temp_normal -> gauge_green",
+            "~coolant_ok & overheating -> stop_now",
+        ):
+            KB.add_rule(parse_rule(text))
+        return "Loaded fault diagnosis: a hot engine, a running pump and a bad temperature reading."
+    if which == "6":
+        for fact in ("team_available", "budget_approved", "~kickoff"):
+            KB.add_fact(fact)
+        for text in (
+            "team_available & budget_approved -> project_starts",
+            "project_starts -> deadline_set",
+            "client_confirmed -> kickoff",
+            "deadline_set & ~kickoff -> internal_only",
+        ):
+            KB.add_rule(parse_rule(text))
+        return "Loaded project planning: team and budget are ready, but the client has not confirmed."
     KB.add_fact("RAIN")
     for text in ("RAIN -> WET_GROUND", "WET_GROUND -> SLIPPERY", "SLIPPERY -> ~SAFE_TO_RUN"):
         KB.add_rule(parse_rule(text))
